@@ -1,0 +1,36 @@
+name: ClanPlugin
+version: 1.0.0
+main: clan.ClanPlugin
+api-version: 1.21
+author: ClanPlugin
+description: Продвинутая система кланов с уровнями, прокачкой и GUI
+
+softdepend:
+  - Vault
+  - PlaceholderAPI
+
+commands:
+  clan:
+    description: Главная команда кланов
+    aliases: [c, clan]
+    usage: /clan <subcommand>
+
+permissions:
+  clan.admin:
+    description: Доступ к админ-командам кланов
+    default: op
+  clan.create:
+    description: Возможность создать клан
+    default: true
+  clan.invite:
+    description: Возможность приглашать в клан
+    default: true
+  clan.kick:
+    description: Возможность кикать из клана
+    default: true
+  clan.deposit:
+    description: Возможность пополнять баланс клана
+    default: true
+  clan.chat:
+    description: Доступ к клановому чату
+    default: true

@@ -1,0 +1,92 @@
+# ═══════════════════════════════════════
+# Конфигурация ClanPlugin
+# ═══════════════════════════════════════
+
+database:
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: clans
+    user: root
+    password: ""
+    pool-size: 10
+
+economy:
+  create-cost: 1000.0
+
+# Система уровней (компактный формат — 50 уровней генерируются кодом)
+levels:
+  max-level: 50
+  base-members: 5
+  members-per-level: 1
+  # xp = level^2 * xp-multiplier, money = level^1.5 * money-multiplier
+  xp-multiplier: 80
+  money-multiplier: 500
+  
+  # Баффы на определённых уровнях
+  buffs:
+    2: ["SPEED:0"]
+    5: ["SPEED:0", "STRENGTH:0"]
+    10: ["SPEED:1", "STRENGTH:0", "RESISTANCE:0"]
+    15: ["SPEED:1", "STRENGTH:0", "RESISTANCE:0", "HASTE:0"]
+    20: ["SPEED:1", "STRENGTH:1", "RESISTANCE:0", "HASTE:0"]
+    25: ["SPEED:2", "STRENGTH:1", "RESISTANCE:0", "HASTE:0"]
+    30: ["SPEED:2", "STRENGTH:1", "RESISTANCE:1", "HASTE:0"]
+    35: ["SPEED:2", "STRENGTH:1", "RESISTANCE:1", "HASTE:1"]
+    40: ["SPEED:2", "STRENGTH:2", "RESISTANCE:1", "HASTE:1"]
+    45: ["SPEED:3", "STRENGTH:2", "RESISTANCE:2", "HASTE:1"]
+    50: ["SPEED:3", "STRENGTH:2", "RESISTANCE:2", "HASTE:2"]
+
+xp-sources:
+  mob-kill: 2
+  player-kill: 10
+  mine-diamond: 5
+  mine-emerald: 4
+  mine-iron: 1
+  mine-gold: 2
+  mine-copper: 1
+  mine-deepslate-diamond: 6
+  mine-deepslate-emerald: 5
+  mine-netherite-scrap: 15
+
+flags:
+  available:
+    - key: "PVP"
+      name: "<italic:false><red>PvP"
+      description: "<italic:false><gray>Разрешить PvP между участниками клана"
+      default: false
+    - key: "FRIENDLY_FIRE"
+      name: "<italic:false><red>Свой огонь"
+      description: "<italic:false><gray>Разрешить урон между участниками клана"
+      default: false
+    - key: "EXPLOSIONS"
+      name: "<italic:false><gold>Взрывы"
+      description: "<italic:false><gray>Разрешить взрывы на территории клана"
+      default: true
+    - key: "MONSTER_SPAWNING"
+      name: "<italic:false><dark_red>Спавн монстров"
+      description: "<italic:false><gray>Разрешить спавн монстров на территории"
+      default: true
+    - key: "ANIMAL_SPAWNING"
+      name: "<italic:false><green>Спавн животных"
+      description: "<italic:false><gray>Разрешить спавн животных на территории"
+      default: true
+
+messages:
+  prefix: "<italic:false><dark_gray>[<gold>Клан<dark_gray>] "
+  no-permission: "<italic:false><red>У вас нет прав на это действие"
+  clan-not-found: "<italic:false><red>Клан не найден"
+  not-in-clan: "<italic:false><red>Вы не состоите в клане"
+  already-in-clan: "<italic:false><red>Вы уже состоите в клане"
+  clan-created: "<italic:false><green>Клан <gold>{name}</gold> успешно создан!"
+  clan-deleted: "<italic:false><red>Клан <gold>{name}</gold> удалён"
+  invited-player: "<italic:false><green>Игрок <gold>{player}</gold> приглашён в клан"
+  joined-clan: "<italic:false><green>Вы присоединились к клану <gold>{name}</gold>"
+  kicked-player: "<italic:false><red>Игрок <gold>{player}</gold> исключён из клана"
+  left-clan: "<italic:false><red>Вы покинули клан"
+  deposit-success: "<italic:false><green>Баланс клана пополнен на <gold>{amount}</gold>"
+  level-up: "<italic:false><green>Клан повышен до уровня <gold>{level}</gold>!"
+  insufficient-funds: "<italic:false><red>Недостаточно средств"
+  insufficient-xp: "<italic:false><red>Недостаточно опыта клана"
+  clan-chat-format: "<italic:false><gold>[КЧ] <gray>{role} <white>{player}<dark_gray>: <white>{message}"

@@ -1,0 +1,203 @@
+# ─────────────────────────────────────────────────────────────
+#  Чертежи алтарей клана.
+#  offset задаётся относительно центрального блока (Ядра).
+#  particle_color — HEX-цвет частицы-проекции (DUST/REDSTONE).
+#  color_name и display_name — опциональны (подбираются автоматически).
+# ─────────────────────────────────────────────────────────────
+
+# Предмет-«заготовка», который покупается в меню клана.
+# ПКМ им по земле ставит ядро алтаря (блок core_material выбранного чертежа).
+core_item:
+  material: GLOWSTONE_DUST       # что покупается (пыль)
+  name: "<gradient:#FF55FF:#5555FF>Ядро Алтаря</gradient>"
+  price: 5000                    # цена в балансе клана
+  blueprint: basic               # какой чертёж строится этим ядром
+
+# ─────────────────────────────────────────────────────────────
+# Лимит количества алтарей на клан по уровням.
+# Указывается «с какого уровня — сколько». Применяется наибольший порог ≤ уровня клана.
+# Пример: клан 3 уровня → 2 алтаря; клан 5 уровня → 3 алтаря.
+# ─────────────────────────────────────────────────────────────
+altar_limits:
+  1: 1    # с 1-го уровня — 1 алтарь
+  3: 2    # с 3-го уровня — 2 алтаря
+  5: 3    # с 5-го уровня — 3 алтаря
+  10: 5   # с 10-го уровня — 5 алтарей
+
+altars:
+
+  basic:
+    display_name: "Алтарь Клана I"
+    level: 1
+    core_material: BEACON
+    relative_blocks:
+      - offset: [1, 0, 1]
+        material: DIAMOND_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Алмазный блок"
+      - offset: [-1, 0, -1]
+        material: GOLD_BLOCK
+        particle_color: "#FFD700"
+        color_name: "ЖЁЛТЫМИ"
+        display_name: "Золотой блок"
+      - offset: [1, 0, -1]
+        material: GOLD_BLOCK
+        particle_color: "#FFD700"
+      - offset: [-1, 0, 1]
+        material: GOLD_BLOCK
+        particle_color: "#FFD700"
+
+  advanced:
+    display_name: "Алтарь Клана II"
+    level: 2
+    core_material: BEACON
+    relative_blocks:
+      - offset: [2, 0, 0]
+        material: EMERALD_BLOCK
+        particle_color: "#00FF66"
+      - offset: [-2, 0, 0]
+        material: EMERALD_BLOCK
+        particle_color: "#00FF66"
+      - offset: [0, 0, 2]
+        material: NETHERITE_BLOCK
+        particle_color: "#7B68EE"
+        display_name: "Незеритовый блок"
+      - offset: [0, 0, -2]
+        material: NETHERITE_BLOCK
+        particle_color: "#7B68EE"
+        display_name: "Незеритовый блок"
+      - offset: [0, 1, 0]
+        material: DIAMOND_BLOCK
+        particle_color: "#00FFFF"
+
+  # ─── Алтарь Исказителя Пространства ─────────────────────────────────────────
+  # Технический алтарь телепортации и логистики.
+  # Центр: Якорь возрождения (RESPAWN_ANCHOR) — символ привязки к точке.
+  # Основание: Пурпурные блоки и Гладкий кварц.
+  # Партиклы: Фиолетовые (#800080) и неоново-синие (#00FFFF), спираль.
+  # ──────────────────────────────────────────────────────────────────────────────
+  distorter:
+    display_name: "<gradient:#800080:#00FFFF>Алтарь Исказителя Пространства</gradient>"
+    level: 3
+    core_material: RESPAWN_ANCHOR
+    relative_blocks:
+      # --- Нижний уровень: крест из пурпурных блоков ---
+      - offset: [2, 0, 0]
+        material: PURPUR_BLOCK
+        particle_color: "#800080"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурный блок"
+      - offset: [-2, 0, 0]
+        material: PURPUR_BLOCK
+        particle_color: "#800080"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурный блок"
+      - offset: [0, 0, 2]
+        material: PURPUR_BLOCK
+        particle_color: "#800080"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурный блок"
+      - offset: [0, 0, -2]
+        material: PURPUR_BLOCK
+        particle_color: "#800080"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурный блок"
+
+      # --- Диагонали: блоки лазурита (источник магии пространства) ---
+      - offset: [1, 0, 1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [-1, 0, 1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [1, 0, -1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [-1, 0, -1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+
+      # --- Основание: гладкий кварц ---
+      - offset: [2, 0, 1]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [2, 0, -1]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [-2, 0, 1]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [-2, 0, -1]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [1, 0, 2]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [-1, 0, 2]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [1, 0, -2]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+      - offset: [-1, 0, -2]
+        material: SMOOTH_QUARTZ
+        particle_color: "#AAAAFF"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Гладкий кварц"
+
+      # --- Верхний столп: пурпурная колонна над ядром ---
+      - offset: [0, 1, 0]
+        material: PURPUR_PILLAR
+        particle_color: "#800080"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурная колонна"
+      - offset: [0, 2, 0]
+        material: PURPUR_PILLAR
+        particle_color: "#9900CC"
+        color_name: "ФИОЛЕТОВЫМИ"
+        display_name: "Пурпурная колонна"
+
+      # --- Верхние «крылья»: блоки лазурита на высоте ---
+      - offset: [1, 2, 0]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [-1, 2, 0]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [0, 2, 1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
+      - offset: [0, 2, -1]
+        material: LAPIS_BLOCK
+        particle_color: "#00FFFF"
+        color_name: "ГОЛУБЫМИ"
+        display_name: "Блок лазурита"
