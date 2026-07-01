@@ -5,16 +5,15 @@ import clan.model.Clan;
 import clan.model.ClanFlag;
 import clan.model.ClanMember;
 import clan.model.Role;
+import clan.util.BuffUtil;
+import clan.util.MessageUtil;
+import clan.util.PlayerUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 /**
  * Главный менеджер кланов. Содержит всю бизнес-логику.
@@ -27,7 +26,6 @@ public class ClanManager {
     private final Map<String, Clan> clansByName = new ConcurrentHashMap<>();
     private final Map<UUID, Clan> playerClanCache = new ConcurrentHashMap<>();
     private final Map<UUID, Clan> inviteCache = new ConcurrentHashMap<>();
-    private final MiniMessage mm = MiniMessage.miniMessage();
 
     public ClanManager(DatabaseManager database, ConfigManager configManager) {
         this.database = database;
@@ -311,40 +309,14 @@ public class ClanManager {
     public void applyBuffEffects(Clan clan) {
         ConfigManager.LevelConfig lc = configManager.getLevelConfig(clan.getLevel());
         if (lc == null || lc.buffs() == null) return;
-
-        for (String buff : lc.buffs()) {
-            String[] parts = buff.split(":");
-            if (parts.length != 2) continue;
-
-            PotionEffectType effectType = PotionEffectType.getByName(parts[0]);
-            if (effectType == null) continue;
-
-            int amplifier = Integer.parseInt(parts[1]);
-
-            for (UUID uuid : clan.getAllMemberUuids()) {
-                Player player = Bukkit.getPlayer(uuid);
-                if (player != null && player.isOnline()) {
-                    player.addPotionEffect(new PotionEffect(effectType, PotionEffect.INFINITE_DURATION, amplifier, false, false));
-                }
-            }
-        }
+        BuffUtil.applyBuffs(lc.buffs(), clan.getAllMemberUuids());
     }
 
     /**
      * Снять баффы с игрока (при выходе из клана и т.д.).
      */
     public void removeBuffEffects(Player player) {
-        for (ConfigManager.LevelConfig lc : configManager.getLevels().values()) {
-            if (lc.buffs() == null) continue;
-            for (String buff : lc.buffs()) {
-                String[] parts = buff.split(":");
-                if (parts.length != 2) continue;
-                PotionEffectType effectType = PotionEffectType.getByName(parts[0]);
-                if (effectType != null) {
-                    player.removePotionEffect(effectType);
-                }
-            }
-        }
+        BuffUtil.removeAllBuffs(player, configManager.getLevels().values());
     }
 
     // ─── Чат ───────────────────────────────────────────────────
@@ -353,18 +325,15 @@ public class ClanManager {
      * Отправить сообщение в клановый чат.
      */
     public void sendClanChatMessage(Clan clan, Player sender, String message) {
-        Component msg = mm.deserialize("<italic:false>" + configManager.getMessage("clan-chat-format")
+        Component msg = MessageUtil.deserialize(configManager.getMessage("clan-chat-format")
                 .replace("{role}", sender.hasPermission("clan.admin") ? "<red>[Админ]" :
                         clan.getMember(sender.getUniqueId()) != null ?
                                 clan.getMember(sender.getUniqueId()).getRole().getDisplayName() : "")
                 .replace("{player}", sender.getName())
                 .replace("{message}", message));
 
-        for (UUID uuid : clan.getAllMemberUuids()) {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null && player.isOnline()) {
-                player.sendMessage(msg);
-            }
+        for (Player player : PlayerUtil.getOnlinePlayers(clan.getAllMemberUuids())) {
+            player.sendMessage(msg);
         }
         Bukkit.getConsoleSender().sendMessage(msg);
     }
@@ -375,22 +344,14 @@ public class ClanManager {
      * Получить список участников клана, которые сейчас онлайн.
      */
     public List<Player> getOnlineMembers(Clan clan) {
-        return clan.getAllMemberUuids().stream()
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .filter(Player::isOnline)
-                .collect(Collectors.toList());
+        return PlayerUtil.getOnlinePlayers(clan.getAllMemberUuids());
     }
 
     /**
      * Получить количество участников онлайн.
      */
     public int getOnlineCount(Clan clan) {
-        return (int) clan.getAllMemberUuids().stream()
-                .map(Bukkit::getPlayer)
-                .filter(Objects::nonNull)
-                .filter(Player::isOnline)
-                .count();
+        return PlayerUtil.countOnline(clan.getAllMemberUuids());
     }
 
     public clan.database.DatabaseManager getDatabase() {

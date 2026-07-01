@@ -8,8 +8,7 @@ import clan.manager.ConfigManager;
 import clan.model.Clan;
 import clan.model.ClanMember;
 import clan.model.Role;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import clan.util.MessageUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -22,8 +21,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ClanCommand implements CommandExecutor, TabCompleter {
-
-    private static final MiniMessage mm = MiniMessage.miniMessage();
 
     private final ClanManager clanManager;
     private final ConfigManager configManager;
@@ -408,7 +405,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
     // ─── Хелперы ──────────────────────────────────────────────
 
     private void send(Player player, String miniMessage) {
-        player.sendMessage(mm.deserialize("<italic:false>" + miniMessage));
+        MessageUtil.send(player, miniMessage);
     }
 
     private void sendUsage(Player player) {

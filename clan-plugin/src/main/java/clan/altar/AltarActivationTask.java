@@ -3,8 +3,8 @@ package clan.altar;
 import clan.altar.model.AltarInstance;
 import clan.manager.ClanManager;
 import clan.model.Clan;
+import clan.util.MessageUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -25,8 +25,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Запускается раз в секунду. Работает в основном потоке (чтение блоков/мира).
  */
 public final class AltarActivationTask extends BukkitRunnable {
-
-    private static final MiniMessage mm = MiniMessage.miniMessage();
 
     private final AltarManager manager;
     private final ClanManager clanManager;
@@ -63,8 +61,8 @@ public final class AltarActivationTask extends BukkitRunnable {
 
                 if (!altar.isComplete()) {
                     standing.remove(p.getUniqueId());
-                    p.sendActionBar(mm.deserialize(
-                            "<italic:false><red>Алтарь не достроен — соберите все блоки"));
+                    p.sendActionBar(MessageUtil.deserialize(
+                            "<red>Алтарь не достроен — соберите все блоки"));
                     continue;
                 }
 
@@ -73,8 +71,8 @@ public final class AltarActivationTask extends BukkitRunnable {
 
                 if (left > 0) {
                     world.playSound(core, Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 1.0f + secs * 0.2f);
-                    p.sendActionBar(mm.deserialize(
-                            "<italic:false><aqua>Активация алтаря... <yellow>" + left + " сек"));
+                    p.sendActionBar(MessageUtil.deserialize(
+                            "<aqua>Активация алтаря... <yellow>" + left + " сек"));
                 } else {
                     activate(altar, p, world, core);
                     standing.remove(p.getUniqueId());
@@ -96,8 +94,8 @@ public final class AltarActivationTask extends BukkitRunnable {
         world.playSound(core, Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
 
         Clan clan = clanManager.getClanById(altar.clanId());
-        Component msg = mm.deserialize(
-                "<italic:false><gradient:#FFD700:#FF55FF>✦ Алтарь клана активирован игроком "
+        Component msg = MessageUtil.deserialize(
+                "<gradient:#FFD700:#FF55FF>✦ Алтарь клана активирован игроком "
                         + activator.getName() + "! ✦</gradient>");
         if (clan != null) {
             for (Player member : clanManager.getOnlineMembers(clan)) {
