@@ -1,6 +1,25 @@
-// I need the original file content to make accurate modifications.
-// Please provide the current file content so I can apply the changes:
-// 1. Add case ALTAR_ABILITY after case ALTAR in the switch
-// 2. Add handleAltarAbility method after handleAltar method
-// 3. Add import java.util.List if not present
-// Commit: feat(gui): add ALTAR_ABILITY case to onClick + handleAltarAbility method
+package clan.gui;
+
+import clan.altar.AltarManager;
+import clan.integration.VaultHook;
+import clan.manager.ClanManager;
+import clan.manager.ConfigManager;
+import org.bukkit.event.Listener;
+
+/**
+ * Слушатель кликов в GUI.
+ */
+public class GUIClickListener implements Listener {
+
+    private final ClanManager clanManager;
+    private final ConfigManager configManager;
+    private final VaultHook vaultHook;
+    private final AltarManager altarManager;
+
+    public GUIClickListener(ClanManager clanManager, ConfigManager configManager, VaultHook vaultHook, AltarManager altarManager) {
+        this.clanManager = clanManager;
+        this.configManager = configManager;
+        this.vaultHook = vaultHook;
+        this.altarManager = altarManager;
+    }
+}
