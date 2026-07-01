@@ -35,7 +35,11 @@ public class ClanPlugin extends JavaPlugin {
         this.configManager = new ConfigManager(this);
 
         // База данных
-        setupDatabase();
+        if (!setupDatabase()) {
+            getLogger().severe("Не удалось подключиться к БД. ClanPlugin отключается.");
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
 
         // Vault
         this.vaultHook = new VaultHook();
@@ -89,31 +93,38 @@ public class ClanPlugin extends JavaPlugin {
 
     /**
      * Настройка подключения к БД (SQLite или MySQL).
+     * @return true если подключение успешно, false при ошибке
      */
-    private void setupDatabase() {
+    private boolean setupDatabase() {
         String type = configManager.getDbType();
 
-        if (type.equalsIgnoreCase("mysql")) {
-            databaseManager = new DatabaseManager(
-                    this,
-                    "mysql",
-                    configManager.getMysqlHost(),
-                    configManager.getMysqlPort(),
-                    configManager.getMysqlDatabase(),
-                    configManager.getMysqlUser(),
-                    configManager.getMysqlPassword(),
-                    configManager.getMysqlPoolSize(),
-                    getDataFolder()
-            );
-            getLogger().info("Подключение к MySQL: " + configManager.getMysqlHost());
-        } else {
-            databaseManager = new DatabaseManager(
-                    this,
-                    "sqlite",
-                    null, 0, null, null, null, 1,
-                    getDataFolder()
-            );
-            getLogger().info("Используется SQLite (локальное хранение)");
+        try {
+            if (type != null && type.equalsIgnoreCase("mysql")) {
+                databaseManager = new DatabaseManager(
+                        this,
+                        "mysql",
+                        configManager.getMysqlHost(),
+                        configManager.getMysqlPort(),
+                        configManager.getMysqlDatabase(),
+                        configManager.getMysqlUser(),
+                        configManager.getMysqlPassword(),
+                        configManager.getMysqlPoolSize(),
+                        getDataFolder()
+                );
+                getLogger().info("Подключение к MySQL: " + configManager.getMysqlHost());
+            } else {
+                databaseManager = new DatabaseManager(
+                        this,
+                        "sqlite",
+                        null, 0, null, null, null, 1,
+                        getDataFolder()
+                );
+                getLogger().info("Используется SQLite (локальное хранение)");
+            }
+            return true;
+        } catch (Exception e) {
+            getLogger().severe("Ошибка подключения к базе данных: " + e.getMessage());
+            return false;
         }
     }
 
