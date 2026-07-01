@@ -353,12 +353,13 @@ public class ClanManager {
      * Отправить сообщение в клановый чат.
      */
     public void sendClanChatMessage(Clan clan, Player sender, String message) {
+        String safeMessage = mm.stripTags(message);
         Component msg = mm.deserialize("<italic:false>" + configManager.getMessage("clan-chat-format")
                 .replace("{role}", sender.hasPermission("clan.admin") ? "<red>[Админ]" :
                         clan.getMember(sender.getUniqueId()) != null ?
                                 clan.getMember(sender.getUniqueId()).getRole().getDisplayName() : "")
                 .replace("{player}", sender.getName())
-                .replace("{message}", message));
+                .replace("{message}", safeMessage));
 
         for (UUID uuid : clan.getAllMemberUuids()) {
             Player player = Bukkit.getPlayer(uuid);

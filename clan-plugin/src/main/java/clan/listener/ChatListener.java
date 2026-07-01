@@ -37,7 +37,7 @@ public class ChatListener implements Listener {
                 player.sendMessage(mm.deserialize("<italic:false><red>Вы не в клане"));
                 return;
             }
-            String msg = plain.substring(1).trim();
+            String msg = mm.stripTags(plain.substring(1).trim());
             if (!msg.isEmpty()) clanManager.sendClanChatMessage(clan, player, msg);
             return;
         }
@@ -46,7 +46,7 @@ public class ChatListener implements Listener {
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
         if (clan == null) return;
 
-        Component tag = mm.deserialize("<italic:false><dark_gray>[<gold>" + clan.getTag() + "<dark_gray>] ");
+        Component tag = mm.deserialize("<italic:false><dark_gray>[<gold>" + mm.stripTags(clan.getTag()) + "<dark_gray>] ");
 
         event.renderer(ChatRenderer.viewerUnaware((source, sourceDisplayName, message) -> {
             return tag.append(sourceDisplayName).append(mm.deserialize("<italic:false> <dark_gray>»</dark_gray> ")).append(message);

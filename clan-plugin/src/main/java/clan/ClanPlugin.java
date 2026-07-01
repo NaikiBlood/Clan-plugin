@@ -105,7 +105,7 @@ public class ClanPlugin extends JavaPlugin {
                     configManager.getMysqlPoolSize(),
                     getDataFolder()
             );
-            getLogger().info("Подключение к MySQL: " + configManager.getMysqlHost());
+            getLogger().info("Подключение к MySQL установлено");
         } else {
             databaseManager = new DatabaseManager(
                     this,

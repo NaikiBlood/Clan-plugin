@@ -8,8 +8,8 @@ database:
     host: localhost
     port: 3306
     database: clans
-    user: root
-    password: ""
+    user: clanplugin
+    password: "CHANGE_ME"
     pool-size: 10
 
 economy:
