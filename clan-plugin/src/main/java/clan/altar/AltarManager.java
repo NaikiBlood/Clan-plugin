@@ -271,7 +271,15 @@ public final class AltarManager {
     /** @deprecated Use {@link #createCoreItem(AltarBlueprint, int)} */
     @Deprecated
     public ItemStack createCoreItem(int amount) {
-        return createCoreItem(blueprints.getOrDefault(coreBlueprintId, blueprints.values().iterator().next()), amount);
+        AltarBlueprint bp = blueprints.get(coreBlueprintId);
+        if (bp == null && !blueprints.isEmpty()) {
+            bp = blueprints.values().iterator().next();
+        }
+        if (bp == null) {
+            plugin.getLogger().severe("[Altars] No blueprints loaded, cannot create core item");
+            return new ItemStack(coreItemMaterial, amount);
+        }
+        return createCoreItem(bp, amount);
     }
 
     /** Является ли предмет ядром алтаря (по метке PDC). */

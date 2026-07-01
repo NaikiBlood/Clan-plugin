@@ -106,7 +106,10 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
                 send(player, msg("prefix") + msg("insufficient-funds"));
                 return true;
             }
-            vaultHook.withdraw(player, cost);
+            if (!vaultHook.withdraw(player, cost)) {
+                send(player, msg("prefix") + "<red>Ошибка при списании средств");
+                return true;
+            }
         }
         Clan clan = clanManager.createClan(name, tag, player);
         if (clan == null) {
@@ -237,7 +240,10 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
         if (amount <= 0) { send(player, msg("prefix") + "<red>Сумма должна быть положительной"); return true; }
         if (vaultHook == null) { send(player, msg("prefix") + "<red>Vault не подключён"); return true; }
         if (!vaultHook.hasBalance(player, amount)) { send(player, msg("prefix") + msg("insufficient-funds")); return true; }
-        vaultHook.withdraw(player, amount);
+        if (!vaultHook.withdraw(player, amount)) {
+            send(player, msg("prefix") + "<red>Ошибка при списании средств");
+            return true;
+        }
         clanManager.deposit(clan, amount);
         send(player, msg("prefix") + msg("deposit-success").replace("{amount}", String.format("%.2f", amount)));
         return true;

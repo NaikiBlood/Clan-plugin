@@ -53,7 +53,10 @@ public class ConfigManager {
 
     private void loadDatabase() {
         ConfigurationSection db = config.getConfigurationSection("database");
-        if (db == null) return;
+        if (db == null) {
+            dbType = "sqlite";
+            return;
+        }
         dbType = db.getString("type", "sqlite");
         mysqlHost = db.getString("mysql.host", "localhost");
         mysqlPort = db.getInt("mysql.port", 3306);
@@ -82,7 +85,11 @@ public class ConfigManager {
         ConfigurationSection sec = config.getConfigurationSection("levels.buffs");
         if (sec == null) return;
         for (String key : sec.getKeys(false)) {
-            buffMap.put(Integer.parseInt(key), sec.getStringList(key));
+            try {
+                buffMap.put(Integer.parseInt(key), sec.getStringList(key));
+            } catch (NumberFormatException e) {
+                plugin.getLogger().warning("Invalid buff level key '" + key + "' in config — skipped");
+            }
         }
     }
 

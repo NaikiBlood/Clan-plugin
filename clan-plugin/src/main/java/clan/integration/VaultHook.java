@@ -1,9 +1,12 @@
 package clan.integration;
 
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
+
+import java.util.logging.Level;
 
 /**
  * Интеграция с Vault для экономики.
@@ -41,18 +44,34 @@ public class VaultHook {
 
     /**
      * Списать средства у игрока.
+     * @return true если списание успешно, false при ошибке или отсутствии Vault
      */
-    public void withdraw(Player player, double amount) {
-        if (economy == null) return;
-        economy.withdrawPlayer(player, amount);
+    public boolean withdraw(Player player, double amount) {
+        if (economy == null) return false;
+        EconomyResponse response = economy.withdrawPlayer(player, amount);
+        if (!response.transactionSuccess()) {
+            Bukkit.getLogger().log(Level.WARNING,
+                    "[ClanPlugin] Vault withdraw failed for " + player.getName()
+                            + ": " + response.errorMessage);
+            return false;
+        }
+        return true;
     }
 
     /**
      * Начислить средства игроку.
+     * @return true если начисление успешно, false при ошибке или отсутствии Vault
      */
-    public void deposit(Player player, double amount) {
-        if (economy == null) return;
-        economy.depositPlayer(player, amount);
+    public boolean deposit(Player player, double amount) {
+        if (economy == null) return false;
+        EconomyResponse response = economy.depositPlayer(player, amount);
+        if (!response.transactionSuccess()) {
+            Bukkit.getLogger().log(Level.WARNING,
+                    "[ClanPlugin] Vault deposit failed for " + player.getName()
+                            + ": " + response.errorMessage);
+            return false;
+        }
+        return true;
     }
 
     /**

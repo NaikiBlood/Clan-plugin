@@ -14,6 +14,7 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 /**
@@ -317,9 +318,18 @@ public class ClanManager {
             if (parts.length != 2) continue;
 
             PotionEffectType effectType = PotionEffectType.getByName(parts[0]);
-            if (effectType == null) continue;
+            if (effectType == null) {
+                Bukkit.getLogger().warning("[ClanPlugin] Unknown potion effect type in buff config: " + parts[0]);
+                continue;
+            }
 
-            int amplifier = Integer.parseInt(parts[1]);
+            int amplifier;
+            try {
+                amplifier = Integer.parseInt(parts[1]);
+            } catch (NumberFormatException e) {
+                Bukkit.getLogger().warning("[ClanPlugin] Invalid amplifier in buff config: " + buff);
+                continue;
+            }
 
             for (UUID uuid : clan.getAllMemberUuids()) {
                 Player player = Bukkit.getPlayer(uuid);
@@ -339,9 +349,13 @@ public class ClanManager {
             for (String buff : lc.buffs()) {
                 String[] parts = buff.split(":");
                 if (parts.length != 2) continue;
-                PotionEffectType effectType = PotionEffectType.getByName(parts[0]);
-                if (effectType != null) {
-                    player.removePotionEffect(effectType);
+                try {
+                    PotionEffectType effectType = PotionEffectType.getByName(parts[0]);
+                    if (effectType != null) {
+                        player.removePotionEffect(effectType);
+                    }
+                } catch (Exception e) {
+                    Bukkit.getLogger().log(Level.WARNING, "[ClanPlugin] Error removing buff '" + buff + "'", e);
                 }
             }
         }
