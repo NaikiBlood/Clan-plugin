@@ -8,8 +8,8 @@ import clan.database.DatabaseManager;
 import clan.manager.ClanManager;
 import clan.manager.ConfigManager;
 import clan.model.Clan;
+import clan.util.MessageUtil;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
  */
 public final class AltarManager {
 
-    private static final MiniMessage mm = MiniMessage.miniMessage();
     private static final int PARTICLE_PERIOD_TICKS = 8;     // рендер проекции ~2.5 раза/сек
     private static final int ACTIVATION_PERIOD_TICKS = 20;  // проверка стояния на ядре раз/сек
     private static final double PROJECTION_RADIUS = 15.0;
@@ -254,13 +253,13 @@ public final class AltarManager {
     public ItemStack createCoreItem(AltarBlueprint bp, int amount) {
         ItemStack item = new ItemStack(coreItemMaterial, amount);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(mm.deserialize("<italic:false>" + bp.displayName()));
+        meta.displayName(MessageUtil.deserialize(bp.displayName()));
         meta.lore(List.of(
-                mm.deserialize("<italic:false><gray>ПКМ по земле — установить ядро алтаря"),
-                mm.deserialize("<italic:false><gray>Тип: <yellow>" + bp.displayName()),
-                mm.deserialize("<italic:false><gray>Затем встаньте на ядро и подождите "
+                MessageUtil.deserialize("<gray>ПКМ по земле — установить ядро алтаря"),
+                MessageUtil.deserialize("<gray>Тип: <yellow>" + bp.displayName()),
+                MessageUtil.deserialize("<gray>Затем встаньте на ядро и подождите "
                         + ACTIVATION_SECONDS + " сек"),
-                mm.deserialize("<italic:false><gray>SHIFT+ПКМ по ядру — убрать алтарь")
+                MessageUtil.deserialize("<gray>SHIFT+ПКМ по ядру — убрать алтарь")
         ));
         meta.getPersistentDataContainer().set(coreKey, PersistentDataType.BYTE, (byte) 1);
         meta.getPersistentDataContainer().set(blueprintKey, PersistentDataType.STRING, bp.id());
@@ -480,8 +479,8 @@ public final class AltarManager {
         long last = callCooldowns.getOrDefault(clanId, 0L);
         if (now - last < CTA_COOLDOWN_MS) {
             long remaining = (CTA_COOLDOWN_MS - (now - last)) / 1000;
-            leader.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                    + "<red>Подождите " + remaining + " сек. перед следующим призывом."));
+            MessageUtil.send(leader, configManager.getPrefix() 
+                    + "<red>Подождите " + remaining + " сек. перед следующим призывом.");
             return;
         }
 
@@ -489,7 +488,7 @@ public final class AltarManager {
         callCooldowns.put(clanId, now);
 
         // Сообщение всем в клане
-        Component msg = mm.deserialize("<italic:false><gradient:#FF55FF:#5555FF><b>ПРИЗЫВ К ОРУЖИЮ!</b></gradient> "
+        Component msg = MessageUtil.deserialize("<gradient:#FF55FF:#5555FF><b>ПРИЗЫВ К ОРУЖИЮ!</b></gradient> "
                 + "<gray>Игрок <white>" + leader.getName() + " <gray>созывает всех к алтарю! "
                 + "<gradient:#55FF55:#00AA00><click:run_command:'/clan accept-call'><hover:show_text:'<gray>Нажмите для телепортации'><b>[ПРИНЯТЬ]</b></hover></click></gradient>");
 
@@ -508,14 +507,14 @@ public final class AltarManager {
 
         Location target = activeCalls.get(clan.getId());
         if (target == null) {
-            player.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                    + "<red>Призыв к оружию уже неактивен."));
+            MessageUtil.send(player, configManager.getPrefix() 
+                    + "<red>Призыв к оружию уже неактивен.");
             return;
         }
 
         player.teleport(target);
-        player.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                + "<green>Вы прибыли на призыв!"));
+        MessageUtil.send(player, configManager.getPrefix() 
+                + "<green>Вы прибыли на призыв!");
     }
 
     // ─── Червоточины (Wormhole Network) ──────────────────────────────────────────
@@ -526,8 +525,8 @@ public final class AltarManager {
      */
     public void setWormholeTarget(int clanId, Location target, Player player) {
         wormholeTargets.put(clanId, target.clone());
-        player.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                + "<gradient:#00FFFF:#800080>Точка червоточины установлена!</gradient>"));
+        MessageUtil.send(player, configManager.getPrefix() 
+                + "<gradient:#00FFFF:#800080>Точка червоточины установлена!</gradient>");
     }
 
     /**
@@ -543,13 +542,13 @@ public final class AltarManager {
     public boolean teleportViaWormhole(Player player, int clanId) {
         Location target = wormholeTargets.get(clanId);
         if (target == null) {
-            player.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                    + "<red>Точка червоточины не установлена. Нажмите ПКМ по компасу в меню алтаря, чтобы установить её на текущей позиции.</red>"));
+            MessageUtil.send(player, configManager.getPrefix() 
+                    + "<red>Точка червоточины не установлена. Нажмите ПКМ по компасу в меню алтаря, чтобы установить её на текущей позиции.</red>");
             return false;
         }
         player.teleport(target.clone().add(0.5, 0, 0.5));
-        player.sendMessage(mm.deserialize("<italic:false>" + configManager.getPrefix() 
-                + "<gradient:#00FFFF:#800080>Червоточина перенесла вас в заданную точку!</gradient>"));
+        MessageUtil.send(player, configManager.getPrefix() 
+                + "<gradient:#00FFFF:#800080>Червоточина перенесла вас в заданную точку!</gradient>");
         return true;
     }
 
@@ -559,9 +558,9 @@ public final class AltarManager {
         List<RelativeBlock> missing = altar.findMissing();
 
         if (missing.isEmpty()) {
-            player.sendMessage(mm.deserialize(
-                    "<italic:false><gradient:#55FF55:#00AA00>✦ Алтарь собран! Встаньте на ядро и подождите "
-                            + ACTIVATION_SECONDS + " сек.</gradient>"));
+            MessageUtil.send(player,
+                    "<gradient:#55FF55:#00AA00>✦ Алтарь собран! Встаньте на ядро и подождите "
+                            + ACTIVATION_SECONDS + " сек.</gradient>");
             return;
         }
 
@@ -573,22 +572,22 @@ public final class AltarManager {
             sample.putIfAbsent(k, rb);
         }
 
-        player.sendMessage(mm.deserialize(
-                "<italic:false><gradient:#FFD700:#FFA500>Для постройки алтаря нужно установить:</gradient>"));
+        MessageUtil.send(player,
+                "<gradient:#FFD700:#FFA500>Для постройки алтаря нужно установить:</gradient>");
 
         for (Map.Entry<String, RelativeBlock> e : sample.entrySet()) {
             RelativeBlock rb = e.getValue();
             int count = counts.get(e.getKey())[0];
             String hex = toHex(rb.color());
-            player.sendMessage(mm.deserialize(
-                    "<italic:false><gray>• <white>[" + escape(rb.displayName()) + "]"
+            MessageUtil.send(player,
+                    "<gray>• <white>[" + escape(rb.displayName()) + "]"
                             + (count > 1 ? " <gray>x" + count : "")
                             + " <dark_gray>-> <gray>на место с <" + hex + ">" + escape(rb.colorName())
-                            + " <gray>партиклами"));
+                            + " <gray>партиклами");
         }
 
-        player.sendMessage(mm.deserialize(
-                "<italic:false><gray>Прогресс: <yellow>" + altar.placedCount() + "<gray>/<yellow>" + altar.totalCount()));
+        MessageUtil.send(player,
+                "<gray>Прогресс: <yellow>" + altar.placedCount() + "<gray>/<yellow>" + altar.totalCount());
     }
 
     // ─── Внутренние хелперы реестра ──────────────────────────────────────────────

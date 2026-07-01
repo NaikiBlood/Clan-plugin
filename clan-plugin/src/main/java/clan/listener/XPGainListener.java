@@ -4,7 +4,6 @@ import clan.manager.ClanManager;
 import clan.manager.ConfigManager;
 import clan.model.Clan;
 import org.bukkit.Material;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -26,46 +25,33 @@ public class XPGainListener implements Listener {
 
     @EventHandler
     public void onEntityDeath(EntityDeathEvent event) {
-        // Убийство мобов
         if (event.getEntity() instanceof Player target) {
-            // Убийство игрока
-            Player killer = target.getKiller();
-            if (killer == null) return;
-
-            Clan clan = clanManager.getPlayerClan(killer.getUniqueId());
-            if (clan == null) return;
-
-            int xp = configManager.getXpSources().getOrDefault("player-kill", 0);
-            if (xp > 0) {
-                clanManager.addXp(clan, xp);
-            }
+            awardXp(target.getKiller(), "player-kill");
         } else {
-            // Убийство моба
-            Player killer = event.getEntity().getKiller();
-            if (killer == null) return;
-
-            Clan clan = clanManager.getPlayerClan(killer.getUniqueId());
-            if (clan == null) return;
-
-            int xp = configManager.getXpSources().getOrDefault("mob-kill", 0);
-            if (xp > 0) {
-                clanManager.addXp(clan, xp);
-            }
+            awardXp(event.getEntity().getKiller(), "mob-kill");
         }
     }
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
-        Player player = event.getPlayer();
+        int xp = getXpForOre(event.getBlock().getType());
+        if (xp > 0) {
+            awardXp(event.getPlayer(), xp);
+        }
+    }
+
+    private void awardXp(Player player, String sourceKey) {
+        if (player == null) return;
+        int xp = configManager.getXpSources().getOrDefault(sourceKey, 0);
+        if (xp > 0) {
+            awardXp(player, xp);
+        }
+    }
+
+    private void awardXp(Player player, int xp) {
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
         if (clan == null) return;
-
-        Material type = event.getBlock().getType();
-        int xp = getXpForOre(type);
-
-        if (xp > 0) {
-            clanManager.addXp(clan, xp);
-        }
+        clanManager.addXp(clan, xp);
     }
 
     /**

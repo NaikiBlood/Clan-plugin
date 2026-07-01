@@ -2,10 +2,10 @@ package clan.listener;
 
 import clan.manager.ClanManager;
 import clan.model.Clan;
+import clan.util.MessageUtil;
 import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,7 +18,6 @@ import org.bukkit.event.Listener;
 public class ChatListener implements Listener {
 
     private final ClanManager clanManager;
-    private static final MiniMessage mm = MiniMessage.miniMessage();
 
     public ChatListener(ClanManager clanManager) {
         this.clanManager = clanManager;
@@ -34,7 +33,7 @@ public class ChatListener implements Listener {
             event.setCancelled(true);
             Clan clan = clanManager.getPlayerClan(player.getUniqueId());
             if (clan == null) {
-                player.sendMessage(mm.deserialize("<italic:false><red>Вы не в клане"));
+                MessageUtil.send(player, "<red>Вы не в клане");
                 return;
             }
             String msg = plain.substring(1).trim();
@@ -46,10 +45,10 @@ public class ChatListener implements Listener {
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
         if (clan == null) return;
 
-        Component tag = mm.deserialize("<italic:false><dark_gray>[<gold>" + clan.getTag() + "<dark_gray>] ");
+        Component tag = MessageUtil.deserialize("<dark_gray>[<gold>" + clan.getTag() + "<dark_gray>] ");
 
         event.renderer(ChatRenderer.viewerUnaware((source, sourceDisplayName, message) -> {
-            return tag.append(sourceDisplayName).append(mm.deserialize("<italic:false> <dark_gray>»</dark_gray> ")).append(message);
+            return tag.append(sourceDisplayName).append(MessageUtil.deserialize(" <dark_gray>»</dark_gray> ")).append(message);
         }));
     }
 }
