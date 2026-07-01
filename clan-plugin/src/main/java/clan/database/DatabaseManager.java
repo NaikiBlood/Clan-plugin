@@ -12,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.sql.*;
 import java.util.*;
+import java.util.logging.Level;
 
 /**
  * Менеджер базы данных. Поддерживает SQLite и MySQL через HikariCP.
@@ -34,7 +35,7 @@ public class DatabaseManager {
 
         if (this.type.equals("mysql")) {
             config.setJdbcUrl("jdbc:mysql://" + host + ":" + port + "/" + database
-                    + "?useSSL=false&characterEncoding=utf8");
+                    + "?useSSL=true&characterEncoding=utf8");
             config.setUsername(user);
             config.setPassword(password);
         } else {
@@ -167,7 +168,7 @@ public class DatabaseManager {
             migrateAltarsTable(conn);
             stmt.execute(altarsTable);
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to initialize database tables", e);
         }
     }
 
@@ -253,7 +254,7 @@ public class DatabaseManager {
                 return id;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to create clan", e);
         }
         return -1;
     }
@@ -283,7 +284,7 @@ public class DatabaseManager {
                 clanMap.put(clan.getId(), clan);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to load clans", e);
         }
 
         // Загрузка участников
@@ -305,7 +306,7 @@ public class DatabaseManager {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to load clan members", e);
         }
 
         // Загрузка флагов
@@ -324,7 +325,7 @@ public class DatabaseManager {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to load clan flags", e);
         }
 
         return new ArrayList<>(clanMap.values());
@@ -347,7 +348,7 @@ public class DatabaseManager {
             ps.setInt(8, clan.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to update clan", e);
         }
     }
 
@@ -366,7 +367,7 @@ public class DatabaseManager {
             ps.setInt(1, clanId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to delete clan", e);
         }
     }
 
@@ -383,7 +384,7 @@ public class DatabaseManager {
             ps.setLong(5, member.getJoinedAt());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to save member", e);
         }
     }
 
@@ -395,7 +396,7 @@ public class DatabaseManager {
             ps.setString(2, uuid.toString());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to delete member", e);
         }
     }
 
@@ -408,7 +409,7 @@ public class DatabaseManager {
             ps.setString(3, uuid.toString());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to update member role", e);
         }
     }
 
@@ -426,7 +427,7 @@ public class DatabaseManager {
             ps.setInt(3, enabled ? 1 : 0);
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to save flag", e);
         }
     }
 
@@ -456,7 +457,7 @@ public class DatabaseManager {
                 if (keys.next()) return keys.getInt(1);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to insert altar", e);
         }
         return -1;
     }
@@ -477,7 +478,7 @@ public class DatabaseManager {
             ps.setInt(7, altar.id());
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to update altar", e);
         }
     }
 
@@ -503,7 +504,7 @@ public class DatabaseManager {
                 ));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to load altars", e);
         }
         return result;
     }
@@ -518,7 +519,7 @@ public class DatabaseManager {
             ps.setInt(1, altarId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to delete altar", e);
         }
     }
 
@@ -532,7 +533,7 @@ public class DatabaseManager {
             ps.setInt(1, clanId);
             ps.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            plugin.getLogger().log(Level.SEVERE, "Failed to delete clan altars", e);
         }
     }
 

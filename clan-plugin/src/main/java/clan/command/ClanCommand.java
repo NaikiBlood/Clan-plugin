@@ -85,9 +85,16 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
     // ─── Подкоманды ───────────────────────────────────────────
 
+    private static final java.util.regex.Pattern SAFE_NAME = java.util.regex.Pattern.compile("^[\\p{L}\\p{N}_ -]{1,32}$");
+    private static final java.util.regex.Pattern SAFE_TAG = java.util.regex.Pattern.compile("^[\\p{L}\\p{N}_]{1,8}$");
+
     private boolean handleCreate(Player player, String[] args) {
         if (args.length < 3) {
             send(player, msg("prefix") + "<red>Использование: /clan create <название> <тег>");
+            return true;
+        }
+        if (!player.hasPermission("clan.create")) {
+            send(player, msg("prefix") + msg("no-permission"));
             return true;
         }
         if (clanManager.isInClan(player.getUniqueId())) {
@@ -96,8 +103,12 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
         }
         String name = args[1];
         String tag = args[2];
-        if (name.length() > 32 || tag.length() > 8) {
-            send(player, msg("prefix") + "<red>Название не более 32 символов, тег — 8");
+        if (!SAFE_NAME.matcher(name).matches()) {
+            send(player, msg("prefix") + "<red>Название может содержать только буквы, цифры, пробелы, дефисы и _ (макс. 32)");
+            return true;
+        }
+        if (!SAFE_TAG.matcher(tag).matches()) {
+            send(player, msg("prefix") + "<red>Тег может содержать только буквы, цифры и _ (макс. 8)");
             return true;
         }
         double cost = configManager.getCreateCost();
@@ -120,6 +131,10 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
     private boolean handleInvite(Player player, String[] args) {
         if (args.length < 2) {
             send(player, msg("prefix") + "<red>Использование: /clan invite <игрок>");
+            return true;
+        }
+        if (!player.hasPermission("clan.invite")) {
+            send(player, msg("prefix") + msg("no-permission"));
             return true;
         }
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
@@ -169,6 +184,10 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
     private boolean handleKick(Player player, String[] args) {
         if (args.length < 2) {
             send(player, msg("prefix") + "<red>Использование: /clan kick <игрок>");
+            return true;
+        }
+        if (!player.hasPermission("clan.kick")) {
+            send(player, msg("prefix") + msg("no-permission"));
             return true;
         }
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
@@ -225,6 +244,10 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
     }
 
     private boolean handleDeposit(Player player, String[] args) {
+        if (!player.hasPermission("clan.deposit")) {
+            send(player, msg("prefix") + msg("no-permission"));
+            return true;
+        }
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
         if (clan == null) { send(player, msg("prefix") + msg("not-in-clan")); return true; }
         if (args.length < 2) {
@@ -251,11 +274,15 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
     }
 
     private boolean handleChat(Player player, String[] args) {
+        if (!player.hasPermission("clan.chat")) {
+            send(player, msg("prefix") + msg("no-permission"));
+            return true;
+        }
         Clan clan = clanManager.getPlayerClan(player.getUniqueId());
         if (clan == null) { send(player, msg("prefix") + msg("not-in-clan")); return true; }
         if (args.length < 2) { send(player, msg("prefix") + "<red>Использование: /clan chat <сообщение>"); return true; }
         String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
-        clanManager.sendClanChatMessage(clan, player, message);
+        clanManager.sendClanChatMessage(clan, player, mm.stripTags(message));
         return true;
     }
 
